@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ArXiv Daily · 2026-12-07</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; background: #f5f7fb; color: #1f2328; }
+    main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+    h1 { margin-bottom: 8px; }
+    h2 { margin-top: 36px; border-bottom: 1px solid #d8dee4; padding-bottom: 8px; }
+    .summary { color: #57606a; margin-bottom: 20px; }
+    .paper { background: #fff; border: 1px solid #d8dee4; border-radius: 14px; padding: 18px 18px 12px; margin: 14px 0; box-shadow: 0 1px 2px rgba(31,35,40,.04); }
+    .paper h3 { margin: 0 0 10px; font-size: 18px; line-height: 1.45; }
+    .paper p { line-height: 1.7; margin: 8px 0; }
+    .authors { color: #24292f; font-size: 14px; }
+    .affiliation { color: #57606a; }
+    .meta { color: #57606a; font-size: 14px; }
+    .tag { display: inline-block; padding: 1px 8px; margin-right: 4px; background: #eef2ff; color: #3b5bdb; border-radius: 999px; font-size: 12px; }
+    .deep { margin-top: 12px; padding: 12px 14px; background: #f8fafc; border-left: 3px solid #8b949e; border-radius: 8px; }
+    .deep-title { font-weight: 700; margin-top: 0; }
+    a { color: #0969da; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="../index.html">← 返回索引</a> | <a href="../feed.xml">RSS</a></p>
+    <h1>ArXiv Daily · 2026-12-07</h1>
+    <p class="summary">共 1 篇。🔴 必读 1，🟡 推荐 0，⚪ 可跳过 0。</p>
+    <section><h2>🔴 必读（1）</h2><article class="paper">
+<h3><a href="https://arxiv.org/abs/2611.40351v1" target="_blank" rel="noopener noreferrer">Swerve, Don&#x27;t Wait: In-Flight Action Response for Interactive World Models</a></h3>
+<p class="authors"><strong>作者</strong>: Moxu Duan <span class="affiliation">(Beijing Jiaotong University)</span>; Mengfei Gu <span class="affiliation">(Beijing Jiaotong University)</span>; Jingwen Fu <span class="affiliation">(Zhongguancun Academy)</span>; Yuwang Wang <span class="affiliation">(Tsinghua University)</span></p>
+<p class="meta">方向: 世界模型 | 标签: <span class="tag">LOW-TRAINING</span></p>
+<p><strong>简述</strong>: 免训练编辑去噪状态，实现块内动作响应</p>
+<p><strong>筛选理由</strong>: 免训练改善世界模型动作响应，机制与实证扎实</p>
+<section class="deep">
+<p class="deep-title">Deep Review</p>
+<h4>一句话判断</h4><p><strong>值得精读</strong>：Swerve 将少步交互世界模型的“动作响应滞后”定位为去噪惯性，并以完全免训练的状态编辑实现块内转向，最值得借鉴的是机制诊断与推理预算重分配，而非单纯加速。</p><h4>核心问题与动机</h4><p>分块生成的视频世界模型即使吞吐率足够高，也未必及时响应：动作在当前块去噪中途到达，默认要等下一块才生效；直接替换后续步骤的动作条件，又可能按时出帧却仍沿旧轨迹运动。完整重生成能正确响应，但重复已完成计算；训练纠正器则增加主干和动作转换适配成本。</p><p>论文解决的是<strong>已有动作条件下的在线更新</strong>，不是学习新动作或提高物理真实性。核心问题是：如何在尽量不增加网络求值次数的情况下，让当前块真正响应新动作。</p><h4>方法拆解</h4><p><strong>训练分类：无需新增参数训练。</strong>主干权重和架构均不变，不训练验证器、动作头或纠正器；仅修改采样循环，两个主评测模型统一取保留系数 λ＝0.5、不调参。常规保持原有求值次数，但动作在最后一次求值前到达时，需要额外一次求值，不能概括为始终零开销。</p><p>输入是初始噪声、历史上下文、已完成的去噪状态和新动作序列，输出更新后的视频块。流程为：① <strong>Rewrite</strong>：用相同噪声与历史，在新动作下重算第一步；② <strong>Retain</strong>：加回旧轨迹后续细化增量的一半；③ <strong>Reallocate</strong>：跳过原定下一次细化，将其预算用于重写，再继续采样。帧掩码保留动作变化前的潜帧，支持短按及同块二次更新；控制精度受潜帧粒度限制。</p><h4>创新点含金量</h4><p><strong>第一，去噪惯性的干预式分析是实质贡献。</strong>六个模型中，最后一步动作读入仅为第一步的2%–17%，而第一步影响到输出仍保留97%–107%的幅度；它比“早期决定布局”更直接地解释了中途换条件为何失效。<strong>第二，首步重写与部分细化复用具有方法价值</strong>：针对旧动作已锁定轨迹的问题，利用首步输入不依赖动作、后续细化跨动作近似同向的结构，而非盲目回滚。</p><p><strong>第三，预算重分配与帧掩码属于有针对性的工程设计</strong>：分别解决重写成本和块内控制问题，单独新颖性较弱，但消融支持组合必要性。迁移到其他少步条件生成器有潜力，属于<strong>推断</strong>，仍需验证其首步主导和细化可复用性。</p><h4>实验证据</h4><p>主实验使用 minWM、HY-WorldPlay，各54场景，覆盖三种常规动作转换及一种纠正器训练外动作；对比等待、条件替换、部分回滚、重新加噪及按官方流程本地训练的 ActionSplice*。Swerve 首响应较等待分别加速2.61×、1.87×，相对完整重生成的 LPIPS 为0.0404、0.0248；VBench 接近参考。HY 短按测试响应54/54事件，基线最多13/54。这里“未见动作”仅指纠正器未训练过，并非主干不支持。</p><p>消融显示：仅重写已大幅改善保真度；省去一次求值但不保留细化，LPIPS 升至0.0849，加入保留后降至0.0248。叠加 Light Interaction 后响应加速达2.70×。这些结果支持“重写转向、保留补质、重分配控成本”；但<strong>不能证明实际系统已实时运行</strong>：HY 实测首响应仍约9.61秒，416.7毫秒来自生成与播放同步假设下的延迟模型。正文引用的附录未在所给材料中展开，相关扩展证据无法核查。</p><h4>局限与风险</h4><p>其一，任务集中于导航和相机运动，未验证接触操作、关节动作或真实机器人闭环控制。其二，参考目标是同一生成器的完整重生成，低 LPIPS 证明编辑忠实，不等于物理正确或任务成功。</p><p>其三，完整性能评测主要覆盖两个主干，六模型证据主要支撑机制；更长时域、多次连续编辑的稳健性仍需核查附录。其四，固定细化复用依赖跨动作近似同向，强交互变化下可能失效，属于<strong>推断</strong>；末步到达仍有额外求值成本。</p><h4>与我方向的关系</h4><p>它与<strong>交互世界模型高度相关，与 VLA 间接相关</strong>：不提出策略学习或规划器，但提示异步闭环系统应区分“帧已生成”和“动作已生效”。低成本复现可先在冻结四步模型上测逐步动作敏感度，再比较条件替换、首步重写和部分细化保留。</p><p>将该机制用于扩散式 VLA 动作块的在线修订是<strong>推断性方向</strong>；论文没有动作输出或机器人安全证据，不能直接认定可迁移。</p><h4>单篇深度评审标签（终评前参考）</h4><ul><li><strong>单篇推荐等级：🔴必读</strong>（针对免训练交互世界模型方向）</li><li><strong>三个关键词：</strong>去噪惯性、块内动作响应、冻结模型状态编辑</li><li><strong>最适合写进文献综述的一句话：</strong>Swerve 通过重写少步世界模型的首步动作条件、复用部分历史细化并重分配采样预算，无需训练即可显著改善块内动作响应及其对完整重生成的忠实度。</li></ul>
+</section>
+</article></section>
+  </main>
+</body>
+</html>
